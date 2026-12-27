@@ -21,7 +21,6 @@ jobs:
           java-version: '17'
 
       - name: Build native libso2_menu.so (NDK arm64)
-        working-directory: so2_menu
         run: |
           git clone --depth 1 https://github.com/ocornut/imgui.git jni/third_party/imgui
           NDK_DIR=$(ls -d "$ANDROID_HOME"/ndk/* | sort -V | tail -1)
@@ -32,7 +31,6 @@ jobs:
 
       - name: Build LSPatch Xposed module APK (loader-module.apk)
         run: |
-          cd so2_menu
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           PLAT=$(ls -d "$ANDROID_HOME"/platforms/android-* | sort -V | tail -1)
           AJAR="$PLAT/android.jar"
@@ -58,9 +56,9 @@ jobs:
           "$BT/apksigner" sign --ks build/debug.keystore --ks-pass pass:android \
             --key-pass pass:android --out loader-module.apk build/module-aligned.apk
 
-          mkdir -p ../out
-          cp loader-module.apk ../out/loader-module.apk
-          ls -lh ../out/loader-module.apk
+          mkdir -p out
+          cp loader-module.apk out/loader-module.apk
+          ls -lh out/loader-module.apk
 
       - name: Patch game APK via LSPatch (optional)
         if: ${{ inputs.game_apk_url != '' }}
@@ -70,7 +68,7 @@ jobs:
           echo "Downloading game APK..."
           curl -L --fail -o game.apk "${{ inputs.game_apk_url }}"
           curl -L --fail -o lspatch.jar https://github.com/LSPosed/LSPatch/releases/download/v0.6/jar-v0.6-398-release.jar
-          cp ../so2_menu/loader-module.apk loader-module.apk
+          cp ../loader-module.apk loader-module.apk
           mkdir patched
           java -jar lspatch.jar -m loader-module.apk -l 2 -f -o patched game.apk
           find patched -name "*.apk" -exec cp {} ../out/standoff-patched.apk \;
