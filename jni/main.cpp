@@ -247,7 +247,7 @@ static SwapBuffers_t g_orig_swap = nullptr;
 static int my_eglSwapBuffers(EGLDisplay dpy, EGLSurface surf) {
     if (!g_imgui_init) {
         EGLint native_win = 0;
-        eglQuerySurface(dpy, surf, EGL_NATIVE_WINDOW, &native_win);
+        eglQuerySurface(dpy, surf, 0x305B /* EGL_NATIVE_WINDOW на Android */, &native_win);
         g_window = (ANativeWindow*)native_win;
         if (g_window) {
             IMGUI_CHECKVERSION();
@@ -262,7 +262,7 @@ static int my_eglSwapBuffers(EGLDisplay dpy, EGLSurface surf) {
     }
     if (g_imgui_init) {
         ImGui_ImplOpenGL3_NewFrame();
-        ImGui_ImplAndroid_NewFrame(g_window);
+        ImGui_ImplAndroid_NewFrame();
         ImGui::NewFrame();
 
         if (cfg.esp_enabled && g_unity_base) update_esp();
